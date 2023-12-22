@@ -439,3 +439,108 @@ let color =
         | None -> C4b.Gray)
 ```
 
+# Chapter 3
+
+## AVals and the adaptive world
+
+This last Chapter is a quick reference for the reactive cells "AVals". Please also read the [full documentation and tutorials here](https://github.com/fsprojects/FSharp.Data.Adaptive).
+
+AVal versions of our values are part of the dependency graph constructed and maintained in the background. Each AVal is aware of its own change and the change of its dependencies. Without going into much detail regarding the theory behind this, the AVal system is the very backbone of Aardvark.Media ensuring that when we change our model only the relevant parts of our views are updated... automatically, always!
+
+### AVal.map
+
+The data in our model and the data needed for a view are rarely directly compatible. For intance, we want to highlight selected boxes in a certain color, our data model has an isSelected state of bool, or AVal<bool> as part of the MModel, but our Sg.box needs an aval<C4b> so we can actually influence it's color. To achieve this we simply map one AVal to the other.
+
+```fsharp
+AVal.map f x
+f('a -> 'b) -> aval<'a> -> aval<'b>
+
+let color =
+  m.isSelected 
+   |> AVal.map (fun x ->
+     if x then C4b.red else C4b.white
+   )
+```
+
+We can think of AVal as boxes. We take type 'a out of the box, modify it with f to be of type 'b and then put it back into the box.
+
+### AVal.bind
+
+Often we want to use a value in our mappings that is already a AVal. For example, the selection color is not just fixed at C4b.red, but also depends on the state of our domain model. These are called "structural dependencies".
+
+```fsharp
+let selectionColor = 
+  AVal.constant C4b.Red
+
+let color =
+  m.isSelected 
+   |> AVal.map (fun x ->
+     if x 
+     then selectionColor 
+     else Mod.Constant C4b.white
+   )
+   
+//returns AVal<AVal<C4b>>
+```
+
+Color now is of type aval<aval<C4b>>. We can't really work with that. To solve this elegantly, we have AVal.bind.
+
+```fsharp
+AVal.bind f x
+f('a -> aval<'b>) -> aval<'a> -> aval<'b>
+
+let color =
+  m.isSelected 
+   |> AVal.bind (fun x ->
+     if x 
+     then selectionColor 
+     else AVal.Constant C4b.white
+   )
+//returns AVal<C4b>
+```
+
+Recalling the box analogy, you can simply think of having a box inside a box. AVal.bind just unpacks the inner box and 'a lands in the outer box before it is transformed by f like in AVal.map.
+
+### AVal.map2
+
+```fsharp
+AVal.map2 f x y
+f('a -> 'b -> 'c) -> aval<'a> -> aval<'b> -> aval<'c>
+```
+
+### Adaptive block
+
+The adaptive computation expression builder exposes AVal.bind as `let!`
+
+```fsharp
+adaptive {
+    let! a = a
+    let! b = b    
+    
+    return f a b
+}
+```
+
+### alist, aset, amap builder
+
+These builders expose adaptive collection types. AVal can be unpacked with `let!`, while values are enumerated with `yield`. Please also read the [full documentation](https://github.com/fsprojects/FSharp.Data.Adaptive) for more infos on the collection types.
+
+```fsharp
+alist,amap,aset {
+    yield ...
+}
+```
+
+### Conclusion
+
+As you might have already guessed, all these operations or transformations specify edges in our dependency graph and can be chained together naturally. The change of 'a in a AVal.map triggers f to produce a 'b. Consequently, the way you structure your dependency graph through the use of map, bind, adaptive blocks or data structures has an influence on which parts are updated and which fs have to be recomputed. 
+
+This can have implications on the performance as we have seen in adaptive blocks. 
+
+### Action Lifting
+
+Some concepts are showcased in the [BoxSelectionDemo](https://github.com/aardvark-platform/aardvark.media/tree/main/src/Examples%20(dotnetcore)/11%20-%20BoxSelection). Also have a look at the other examples in that repository.
+
+### Lenses
+
+Lenses can be a good fit for Aardvark.Media projects. https://xyncro.tech/aether/guides/lenses.html
