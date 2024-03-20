@@ -153,15 +153,67 @@ row {
 ```
 Content elements can be specified either directly inline or by using the **`content (Layout seq | Element seq | Stack seq | RowOrColumn seq)`** operation. The **`weight (int)`** and **`size (int)`** operations are the same as for **`element`** expressions.
 
+### Multi-window layouts
+Multi-window layouts are defined and represented by the `WindowLayout` type. It holds the root layout of the main window and a list of popout windows. A popout window is represented by the `PopoutWindow` type. It contains the layout and optionally the screen position and size of the window. The **`popout`** computation expression is used to define a popout window:
+
+```fsharp
+popout {
+    element { id "foo" }
+    
+    // Alternatively use root to define the root of the layout
+    root someLayoutRoot
+    
+    position (V2i(12, 25))
+    size (V2i(300, 300))
+    width 300
+    height 300
+}
+```
+The root layout can be specified either directly inline or by using the **`root (^LayoutRoot)`** operation. `^LayoutRoot` can be any of `Layout`, `Element`, `Stack`, or `RowAndColumn`. The rest of the computation operations are optional configuration settings:
+* **`position (V2i)`** - Determines the position of the window on the screen. If omitted a default position is used.
+* **`size (V2i)`** - Determines the size of the window. If omitted a default size is used.
+* **`width (int)`** - Variant of **`size (V2i)`** only setting the width.
+* **`height (int)`** - Variant of **`size (V2i)`** only setting the height.
+
+The actual multi-window layout is defined with the **`layout`** computation expression:
+
+```fsharp
+layout {
+    element { id "foo" }
+    
+    // Alternatively use root to define the root of the layout
+    root someLayoutRoot
+    
+    popout {
+        element { id "bla" }
+        width 300
+        height 400
+    }
+    
+    popout {
+        element { id "bla2" }
+    }
+    
+    // Alternatively use popouts to define popout windows
+    popouts sequenceOfPopoutWindows 
+}
+```
+Both the root layout and the popout windows can be either specified inline or by using the **`root (^LayoutRoot)`** and **`popouts (PopoutWindow seq)`** operations respectively.
+
+
 ## Saving and restoring layouts
 The current layout can be changed programmatically by passing `GoldenLayout.Message` messages to the `GoldenLayout.update` function:
 
 * **`Message.ResetLayout`** - Restores the layout that was initially supplied to `GoldenLayout.create`.
 * **`Message.SetLayout (layout: Layout)`** - Sets the given layout.
+* **`Message.SetWindowLayout (layout: WindowLayout)`** - Sets the given multi-window layout.
 * **`Message.SaveLayout (key: string)`** - Saves the current layout in local storage with the given key. This includes adjustments made by the user, especially opened popout windows.
 * **`Message.LoadLayout (key: string)`** - Loads the layout from local storage with the given key. Has no effect if there is no layout stored in local storage for the given key.
 
-Layout changes can be detected via the `onLayoutChanged (callback: unit -> 'msg)` event when passed as attribute in the `GoldenLayout.view` function (see [View](#View)). This event fires whenever the user moves or resizes elements, or the layout is changed via `SetLayout` or `LoadLayout`. Note that it is not possible to retrieve the current layout as a model type. The only way to interact with the current layout is the `SaveLayout` and `LoadLayout` messages. This is to prevent serializing and deserializing the layout object repeatedly and to keep the `Layout` model type simple.
+Layout changes can be detected by passing one of the following event handlers as an attribute to the `GoldenLayout.view` function (see [View](#View)):
+* `onLayoutChanged (callback: WindowLayout -> 'msg)` - The callback is invoked whenever the layout changes (e.g. the user resizes the window or moves an element around). The first argument contains the updated layout.
+* `onLayoutChangedRaw (callback: string -> 'msg)` - Same as `onLayoutChanged` but the layout is passed in its serialized form as a string. The string can be deserialized with `GoldenLayout.Json.deserialize: string -> WindowLayout`. This can be useful if you want to avoid unnecessary deserialization.
+* `onLayoutChanged' (callback: unit -> 'msg)` - This variant does not receive the current layout as an argument and avoids serialization and deserialization altogether. Combined with `Message.SaveLayout` this event can be used to store the layout whenever it changed without having to pass it to the Media application first.
 
 ## Configuration
 The `LayoutConfig` record holds configuration properties independent of the current layout:
