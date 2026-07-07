@@ -267,6 +267,6 @@ Animator.createAndStartDelayed -> name: ^Name -> animation: ('Model -> #IAnimati
 Using this function will not replace any running animation instances in the slot but enqueue the animation instead. Note that the animation is actually defined by a creator function taking the model as argument. When an enqueued animation is to become active, its creator function is called using the current model, and an instance is created and started. This mechanism is useful in some dynamic scenarios, if the specific domain of the animation is not known completely when the animation is added to the animator slot.
 
 ## Example
-Take a look at [26 - Animation](https://github.com/aardvark-platform/aardvark.media/tree/master/src/Examples%20(dotnetcore)/26%20-%20Animation) for an example game that uses some more advanced animations that are coupled with the application logic.
+Take a look at [14 - Animation](https://github.com/aardvark-platform/aardvark.media/tree/main/src/Examples/14%20-%20Animation) for an example game that uses some more advanced animations that are coupled with the application logic.
 
 [[images/anewmation.png]]
