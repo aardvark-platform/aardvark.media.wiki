@@ -53,28 +53,20 @@ let view (model: AdaptiveModel) =
 ### Web server
 Include the appropriate `WebPart` definitions when starting the web server. For Golden Layout two definitions are required:
 * An assembly `WebPart` so embedded resource files in `Aardvark.UI.Primitives` are served (as required for any application using functionality from that namespace)
-* A special route handler for popout windows
-
-If you are using Suave, your web server starting routine should look as follows:
+* A special route handler for popout windows `GoldenLayout.toWebPart : IHttpBackend -> WebPart`.
+Your web server starting routine should look as follows:
 ```fsharp
-Suave.WebPart.startServerLocalhost 4321 [
-    . . .
-    Reflection.assemblyWebPart typeof<Aardvark.UI.Primitives.EmbeddedResources>.Assembly
-    GoldenLayout.WebPart.suave
-]
-```
-For Giraffe there is no predefined route handler for popout windows. Use `WebPart.ofRouteHtml` instead:
-```fsharp
-open Aardvark.UI.Giraffe
-open Aardvark.Service.Giraffe
-open Aardvark.UI.Primitives.Golden
+use mapp = App.app |> App.start
 
-Server.startServerLocalhost 4321 Threading.CancellationToken.None [
-    . . .
-    Reflection.assemblyWebPart typeof<Aardvark.UI.Primitives.EmbeddedResources>.Assembly
-    WebPart.ofRouteHtml GoldenLayout.WebPart.route GoldenLayout.WebPart.handler
+let http = HttpBackend.Instance
+
+Server.startLocalhost 4321 mapp.CancellationToken [
+    MutableApp.toWebPart app.Runtime mapp
+    Aardvark.UI.Primitives.Resources.toWebPart http
+    GoldenLayout.toWebPart http
 ] |> ignore
 ```
+`HttpBackend.Instance` is defined by both the Suave and Giraffe backends.
 
 ## Defining layouts
 Layouts are made up of three different item types:
