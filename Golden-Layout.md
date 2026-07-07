@@ -1,7 +1,7 @@
 [Golden Layout](https://github.com/aardvark-community/golden-layout) is a TypeScript layout manager enabling users to build web pages with beautiful dynamic layouts. As of [Aardvark.Media 5.4.3](https://github.com/aardvark-platform/aardvark.media/releases/tag/5.4.3) applications may take full advantage of Golden Layout. Our fork extends the library with proper support for multiwindow layouts, allowing users to move elements seamlessly between multiple windows. Combined with [Aardium](https://github.com/aardvark-community/aardium) you can build Desktop applications with rich user interfaces that take advantage of multiple monitors.
 
 ## Setup
-The [27 - GoldenLayout](https://github.com/aardvark-platform/aardvark.media/tree/main/src/Examples%20(dotnetcore)/27%20-%20GoldenLayout) example demonstrates how to integrate Golden Layout in a Media application. In the following the required steps are explained in more detail.
+The [13 - GoldenLayout](https://github.com/aardvark-platform/aardvark.media/tree/main/src/Examples/13%20-%20GoldenLayout) example demonstrates how to integrate Golden Layout in a Media application. In the following the required steps are explained in more detail.
 
 ### Model & update
 The implementation is located in the `Aardvark.UI.Primitives.Golden` namespace. Extend the model and message types of your application to handle your `GoldenLayout` instance:
