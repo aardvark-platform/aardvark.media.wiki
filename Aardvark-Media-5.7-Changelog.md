@@ -93,7 +93,7 @@ type MutableApp<'model, 'mmodel, 'msg> =
 Note that the type now accepts three generic parameters. The `shutdown` function has been removed because the class implements `IDisposable`. Use the new `MutableModel` property as a direct replacement for the removed `App.startAndGetState` function.
 
 ## CEF Update
-The CEF integration now targets [CefSharp](https://github.com/cefsharp/CefSharp/tree/master) with up-to-date CEF binaries. Use `Aardvark.Cef.WinForms` for Windows Forms applications and `Aardvark.Cef.OffScreen` for offscreen rendering. Mapped rendering is no longer supported because CefSharp does not expose the V8 context.
+The CEF integration now targets [CefSharp](https://github.com/cefsharp/CefSharp/tree/master) with up-to-date CEF binaries. Use `Aardvark.Cef.WinForms` for Windows Forms applications and `Aardvark.Cef.OffScreen` for offscreen rendering. Mapped rendering is implemented via a custom CEF subprocess binary, which can be installed by referencing the `Aardvark.Cef.Process` package.
 
 ## Other Notable Changes
 * **Renames**:
